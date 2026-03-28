@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tushaam Agrawal | AI Researcher</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050505;
+            overflow-x: hidden;
+        }
+
+        #vanta-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .text-gradient {
+          background: linear-gradient(to bottom, #ffffff 30%, #ff0000 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.3)); 
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(239, 68, 68, 0.4); 
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        #cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #ef4444;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .cool-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #d1d5db; /* gray-300 */
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            z-index: 10;
+            border-radius: 9999px; /* full rounded */
+        }
+
+        /* Glitch Border Style - Button 1 (Email) */
+        .cool-btn-glitch {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); /* clear red */
+        }
+        .cool-btn-glitch::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.5), transparent);
+            transition: transform 0.5s ease-out;
+            transform: scaleX(0);
+            transform-origin: left;
+            z-index: -1;
+        }
+        .cool-btn-glitch:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: 0 0 20px 2px rgba(239, 68, 68, 0.3);
+            transform: translateY(-3px);
+        }
+        .cool-btn-glitch:hover::before {
+            transform: scaleX(1);
+        }
+
+        /* Liquid Wave Style - Button 2 (GitHub) */
+        .cool-btn-wave {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .cool-btn-wave::before {
+            content: '';
+            position: absolute;
+            top: 100%; left: 0; width: 100%; height: 100%;
+            background: rgba(239, 68, 68, 0.2);
+            transition: top 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: -1;
+            border-radius: 9999px;
+        }
+        .cool-btn-wave:hover {
+            color: #fff;
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.1);
+            transform: translateY(-3px);
+        }
+        .cool-btn-wave:hover::before {
+            top: 0;
+        }
+
+        /* Radial Reveal Style - Button 3 (LinkedIn) */
+        .cool-btn-radial {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .cool-btn-radial::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%; width: 0; height: 0;
+            background: rgba(239, 68, 68, 0.4);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease-out, height 0.4s ease-out;
+            border-radius: 50%;
+            z-index: -1;
+        }
+        .cool-btn-radial:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-3px);
+        }
+        .cool-btn-radial:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+
+        /* For the red dot, making sure it stays vibrant */
+        .btn-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444; /* red-500 */
+            transition: box-shadow 0.3s ease;
+        }
+        .cool-btn:hover .btn-dot {
+            box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.7);
+        }
+    </style>
+</head>
+
+<body class="text-white selection:bg-red-500/30">
+
+<div id="vanta-canvas"></div>
+<div id="cursor-glow"></div>
+
+<nav class="fixed top-0 w-full z-50 border-b border-white/5 bg-black/50 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto flex justify-between items-center px-8 py-5">
+        <h1 class="font-extrabold text-xl tracking-tighter">TUSHAAM<span class="text-red-500">.</span></h1>
+
+        <div class="hidden md:flex gap-8 text-sm font-medium text-gray-400">
+            <a href="#achievements" class="nav-link hover:text-white">Achievements</a>
+            <a href="#projects" class="nav-link hover:text-white">Projects</a>
+            <a href="#courses" class="nav-link hover:text-white">Courses</a>
+        </div>
+    </div>
+</nav>
+
+<section class="relative pt-40 pb-20 flex flex-col justify-center items-center text-center px-6">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.05)_0%,transparent_70%)]"></div>
+    
+    <span class="px-4 py-1.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-bold tracking-widest uppercase mb-6">
+        AI Researcher & Developer
+    </span>
+
+    <h1 class="text-6xl md:text-8xl font-extrabold mb-6 tracking-tight text-gradient">
+        Tushaam Agrawal
+    </h1>
+
+    <p class="text-gray-400 max-w-2xl text-lg md:text-xl leading-relaxed mb-8 font-light">
+        Building high-impact <span class="text-white font-normal">deep learning systems</span>, specialized in 
+        medical AI and computer vision to solve complex real-world challenges.
+    </p>
+
+    <div class="flex flex-wrap justify-center gap-6 mb-12 relative z-10">
+        
+        <div class="relative group">
+            <button 
+                onclick="copyEmail()" 
+                class="cool-btn cool-btn-glitch cursor-pointer"
+            >
+                <span class="btn-dot"></span> 
+                Email
+            </button>
+            <div id="email-tooltip" class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white text-black text-xs font-bold py-2 px-4 rounded-lg opacity-0 pointer-events-none transition-all duration-300 z-20">
+                tushaamagrawal@gmail.com
+                <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-white"></div>
+            </div>
+            <div id="copy-success" class="absolute top-full mt-2 left-1/2 -translate-x-1/2 text-red-400 text-[10px] font-bold uppercase tracking-widest opacity-0 transition-opacity z-20">
+                Copied!
+            </div>
+        </div>
+
+        <a href="https://github.com/Tushaam" target="_blank" class="cool-btn cool-btn-wave">
+            <span class="btn-dot"></span> GitHub
+        </a>
+
+        <a href="https://www.linkedin.com/in/tushaam-agrawal-321268250/" target="_blank" class="cool-btn cool-btn-radial">
+            <span class="btn-dot"></span> LinkedIn
+        </a>
+    </div>
+    
+    <a href="#achievements" class="group relative px-8 py-4 rounded-full bg-white text-black font-bold overflow-hidden transition-all hover:pr-12">
+       <span class="relative z-10">Explore Work</span>
+       <span class="absolute right-4 opacity-0 group-hover:opacity-100 transition-all">→</span>
+    </a>
+</section>
+
+<section id="achievements" class="max-w-6xl mx-auto px-6 py-12">
+    <h2 class="text-4xl font-bold mb-8 flex items-center gap-4">
+        Academic Milestones <span class="h-px flex-1 bg-white/10"></span>
+    </h2>
+
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass-card p-8 rounded-3xl md:col-span-2">
+            <div class="text-red-500 font-bold text-sm uppercase tracking-widest mb-4">Academics</div>
+            <h3 class="text-3xl font-bold mb-4">GATE 2026</h3>
+            <div class="flex gap-12">
+                <div>
+                    <div class="text-4xl font-black text-white">AIR 4134</div>
+                    <div class="text-gray-500 text-sm">Data Science and AI</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-black text-white">AIR 7059</div>
+                    <div class="text-gray-500 text-sm">Computer Science</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-8 rounded-3xl">
+            <h3 class="text-xl font-bold mb-4">Research Area</h3>
+            <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 bg-white/5 rounded-lg text-xs border border-white/10">Medical AI</span>
+                <span class="px-3 py-1 bg-white/5 rounded-lg text-xs border border-white/10">Computer Vision</span>
+                <span class="px-3 py-1 bg-white/5 rounded-lg text-xs border border-white/10">Transformers</span>
+                <span class="px-3 py-1 bg-white/5 rounded-lg text-xs border border-white/10">Generative AI</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="projects" class="max-w-6xl mx-auto px-6 py-12">
+    <h2 class="text-4xl font-bold mb-8 flex items-center gap-4">
+        Technical Projects <span class="h-px flex-1 bg-white/10"></span>
+    </h2>
+
+    <div class="grid gap-6">
+        <a href="https://github.com/Tushaam/Skin-Lesion-Research-Paper/blob/main/Monkeypox_paper.pdf" 
+           target="_blank" class="group glass-card p-8 rounded-3xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="max-w-2xl">
+                <span class="text-red-500 text-xs font-bold uppercase tracking-tighter">Springer Published Research</span>
+                <h3 class="text-2xl font-bold mt-2 mb-3 group-hover:text-red-400 transition">Skin Lesion Detection via Transformers</h3>
+                <p class="text-gray-400 leading-relaxed">Developed B2MVIT model achieving 99.60% accuracy. Research work accepted in International Journal of Computational Intelligent Systems.</p>
+            </div>
+            <div class="bg-white/10 p-4 rounded-2xl group-hover:bg-red-500 group-hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </div>
+        </a>
+
+        <a href="https://github.com/Tushaam/Netflix-data-dashboard" 
+           target="_blank" class="group glass-card p-8 rounded-3xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="max-w-2xl">
+                <span class="text-blue-400 text-xs font-bold uppercase tracking-tighter">Data Analytics</span>
+                <h3 class="text-2xl font-bold mt-2 mb-3 group-hover:text-blue-400 transition">Netflix Content Dashboard</h3>
+                <p class="text-gray-400 leading-relaxed">Interactive visualization of global content libraries, uncovering trends across genres and geographical distribution.</p>
+            </div>
+            <div class="bg-white/10 p-4 rounded-2xl group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </div>
+        </a>
+
+        <a href="https://github.com/Tushaam/AI-Powered-Web-scraper" 
+           target="_blank" class="group glass-card p-8 rounded-3xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="max-w-2xl">
+                <span class="text-green-400 text-xs font-bold uppercase tracking-tighter">Automation</span>
+                <h3 class="text-2xl font-bold mt-2 mb-3 group-hover:text-green-400 transition">Intelligent Web Scraper</h3>
+                <p class="text-gray-400 leading-relaxed">Python-based pipeline for dynamic web extraction, handling complex page structures and real-world error recovery.</p>
+            </div>
+            <div class="bg-white/10 p-4 rounded-2xl group-hover:bg-green-500 group-hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </div>
+        </a>
+    </div>
+</section>
+
+<section id="courses" class="max-w-6xl mx-auto px-6 py-32">
+
+    <div class="flex flex-col items-center mb-16">
+
+        <h2 class="text-4xl font-bold mb-4">Courses Undertaken</h2>
+
+        <div class="h-1 w-20 bg-red-600 rounded-full"></div>
+
+    </div>
+
+
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+       
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/ZZASCHVWXE8N" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">UC Santa Cruz</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">C for Everyone: Fundamentals</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/3NWM334E7Z4K" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">Board Infinity</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Fundamentals of Java Programming</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/A5NTTJ9E4VZW" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">Johns Hopkins University</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">HTML, CSS, and Javascript for Web</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/JH8VFF6E32CH" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">Coursera</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Introduction to Python</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/PKGX8A4XPWH1" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">IBM</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Exploratory Data Analysis for ML</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/EUZKSYLEJ2RL" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">Stanford & DeepLearning.AI</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Supervised Machine Learning</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/A52CH5GXD1TB" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">DeepLearning.AI</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Improving Deep Neural Networks</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/BC7WSRM3KEM4" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">IBM</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">SQL: Practical Introduction</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/34EVXE6UQVA7" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">University of Colorado</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Fundamentals of Network Communication</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/UFRDZGNR3LH0" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">University of Maryland</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Cryptography</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/Q2ISAJE8KL1D" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">ARM</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Introduction to Microprocessors</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/CAASQJ18EVB7" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">L&T Edutech</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Microcontroller & Industrial Apps</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/T2M77F3J1Q70" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">LearnQuest</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Foundations of Secure IoT</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/PDL7H9YTTP2W" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">Starweaver</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Energy Management for IoT</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+        <a href="https://www.coursera.org/account/accomplishments/verify/PWPHZJ64YL2X" target="_blank"
+
+           class="group glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-red-500/50 transition-all duration-300">
+
+            <div>
+
+                <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest mb-2">Johns Hopkins University</p>
+
+                <h4 class="font-bold text-gray-100 group-hover:text-white transition">Biology of Cancer</h4>
+
+            </div>
+
+            <div class="mt-4 flex justify-end">
+
+                <span class="text-xs text-gray-500 group-hover:text-red-400">Verify ↗</span>
+
+            </div>
+
+        </a>
+
+
+
+    </div>
+
+</section>
+
+<script>
+    VANTA.NET({
+        el: "#vanta-canvas",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        color: 0xef4444,
+        backgroundColor: 0x050505,
+        points: 10.00,
+        maxDistance: 22.00,
+        spacing: 16.00
+    })
+
+    const glow = document.getElementById('cursor-glow');
+    document.addEventListener("mousemove", (e) => {
+        requestAnimationFrame(() => {
+            glow.style.left = `${e.clientX}px`;
+            glow.style.top = `${e.clientY}px`;
+        });
+    });
+
+    function copyEmail() {
+        const email = "tushaamagrawal@gmail.com";
+        const tooltip = document.getElementById('email-tooltip');
+        const successMsg = document.getElementById('copy-success');
+        navigator.clipboard.writeText(email).then(() => {
+            successMsg.style.opacity = "1";
+            tooltip.style.opacity = "1";
+            tooltip.style.transform = "translate(-50%, -10px)";
+            setTimeout(() => {
+                successMsg.style.opacity = "0";
+                tooltip.style.opacity = "0";
+                tooltip.style.transform = "translate(-50%, 0)";
+            }, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
